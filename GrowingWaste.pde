@@ -1,3 +1,6 @@
+
+
+
 void setup ()
 {
   size(1200, 800);
@@ -15,8 +18,21 @@ void draw()
 {
   stroke(#4D3210);
   strokeWeight(15);
-  line(600, 600, 460, 480);
-  line(600, 570, 740, 450);
-  line(600, 650, 420, 590);
-  line(600, 630, 790, 570);
+
+
+  drawBranch(600, 600, 150, radians(-140));
+  drawBranch(600, 600, 150, radians(-40));
+  drawBranch(485, 504, 90, radians(-170));
+  drawBranch(485, 504, 90, radians(-110));
+  drawBranch(715, 504, 90, radians(-70));
+  drawBranch(715, 504, 90, radians(-10));
+}
+
+
+void drawBranch(float startX, float startY, float length, float angle)
+{
+  float endX = startX + cos(angle) * length;
+  float endY = startY + sin(angle) * length;
+
+  line(startX, startY, endX, endY);
 }
