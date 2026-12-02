@@ -16,26 +16,18 @@ void setup ()
 
 void draw()
 {
-  stroke(#4D3210);
-  strokeWeight(15);
   
-  PVector leftend = drawBranch(600, 600, 150, radians(-140));
-  PVector rightend = drawBranch(600, 600, 150, radians(-40));
-
-  strokeWeight(10);
-  drawBranch(leftend.x, leftend.y, 90, radians(-170));
-  drawBranch(leftend.x, leftend.y, 90, radians(-110));
-  drawBranch(rightend.x, rightend.y, 90, radians(-70));
-  drawBranch(rightend.x, rightend.y, 90, radians(-10));
-
+  Branch leftBranch = new Branch(600, 600, 150, -140);
+  Branch rightBranch = new Branch(600, 600, 150, -40);
+  leftBranch.drawBranch();
+  rightBranch.drawBranch();
 }
 
+   // PVector drawBranch(float startX, float startY, float length, float angle)
+  //{
+   // float endX = startX + cos(angle) * length;
+    //float endY = startY + sin(angle) * length;
 
-PVector drawBranch(float startX, float startY, float length, float angle)
-{
-  float endX = startX + cos(angle) * length;
-  float endY = startY + sin(angle) * length;
-
-  line(startX, startY, endX, endY);
-  return new PVector(endX, endY);
-}
+    //line(startX, startY, endX, endY);
+    //return new PVector(endX, endY);
+  //}
