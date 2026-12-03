@@ -1,9 +1,13 @@
-
-
-
+Branch[] branches;
 void setup ()
 {
   size(1200, 800);
+  branches = new Branch[4];
+  branches[0] = new Branch(600, 650, 150, -140);
+  branches[1] = new Branch(600, 650, 150, -40);
+  branches[2] = new Branch(600, 580, 120, -155);
+  branches[3] = new Branch(600, 580, 120, -25);
+  
   background(#87CEEB);
   rectMode(CENTER);
   noStroke();
@@ -16,11 +20,10 @@ void setup ()
 
 void draw()
 {
-  
-  Branch leftBranch = new Branch(600, 600, 150, -140);
-  Branch rightBranch = new Branch(600, 600, 150, -40);
-  leftBranch.drawBranch();
-  rightBranch.drawBranch();
+  for(int i=0;i<branches.length;i++)
+  {
+    branches[i].drawBranch();
+  }
 }
 
    // PVector drawBranch(float startX, float startY, float length, float angle)
