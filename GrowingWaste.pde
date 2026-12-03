@@ -1,12 +1,16 @@
 Branch[] branches;
+PVector[] bend;
+
 void setup ()
 {
   size(1200, 800);
-  branches = new Branch[4];
+  bend = new PVector[5];
+  branches = new Branch[5];
   branches[0] = new Branch(600, 650, 150, -140);
   branches[1] = new Branch(600, 650, 150, -40);
   branches[2] = new Branch(600, 580, 120, -155);
   branches[3] = new Branch(600, 580, 120, -25);
+  branches[4] = new Branch(600, 680, 150, -25);
   
   background(#87CEEB);
   rectMode(CENTER);
@@ -22,7 +26,7 @@ void draw()
 {
   for(int i=0;i<branches.length;i++)
   {
-    branches[i].drawBranch();
+    bend[i] = branches[i].drawBranch();
   }
 }
 
