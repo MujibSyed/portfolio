@@ -2,6 +2,7 @@ Branch[] branches;
 PVector[] bend;
 PVector[] sbend;
 LitterItem[] litteritem;
+boolean keyOpen= false;
 
 void setup ()
 {
@@ -58,28 +59,28 @@ void setup ()
 
     branches[18 + i] =
       new Branch(sbend[i].x, sbend[i].y, 55, angle3);
-
-    
   }
-   drawLitter();
+  drawLitter();
 }
 
 
 void draw()
 {
 
-  background(#87CEEB);
+  background(#F1F0EB);
   rectMode(CENTER);
   noStroke();
+  fill(#5A3A1B);
+  beginShape();
+  vertex(655, 900);
+  vertex(745, 900);
+  vertex(720, 470);
+  vertex(680, 470);
+  endShape(CLOSE); 
   fill(#6B8050);
   rect(700, 885, 500, 40);
-  fill(#4D3210);
-  beginShape();
-  vertex(645, 900);
-  vertex(755, 900);
-  vertex(725, 470);
-  vertex(680, 470);
-  endShape(CLOSE);
+  
+  
 
 
 
@@ -92,37 +93,158 @@ void draw()
   {
     litteritem[i].display();
   }
+  drawKey();
 }
 
 void drawLitter()
 {
-  litteritem = new LitterItem[102];
-  int itemindex = 0;
-  randomSeed(10);
-  for (int i = 0; i < branches.length; i++)
+  Table data = loadTable("Growing waste - Sheet1.csv", "header");
+  int[] count= new int[6];
+  for (TableRow row : data.rows())
   {
-    int num;
-    if (i < 6)
+    count[0] += row.getInt("Plastic");
+    count[1] += row.getInt("Paper");
+    count[2] += row.getInt("Metal");
+    count[3] += row.getInt("Other");
+    count[4] += row.getInt("Glass");
+    count[5] += row.getInt("Litter free");
+  }
+  int total =0;
+  for (int i=0; i<count.length;i++)
+  {
+    total += count[i];
+  }
+  litteritem = new LitterItem[total];
+  int itemindex=0;
+  randomSeed(10);
+  for(int category=0; category<count.length; category++)
+  {
+    for(int j=0;j<count[category];j++)
     {
-      num = 5;
-    } else
-    {
-      num = 3;
-    }
-    for (int z = 0; z < num; z++)
-    {
-      float distance = random(0.55, 1.05);
-      float itemX = branches[i].startX +
-        cos(branches[i].angle) * branches[i].length * distance;
-      float itemY = branches[i].startY +
-        sin(branches[i].angle) * branches[i].length * distance;
-      itemX += random(-12, 12);
-      itemY += random(-12, 12);
+      int brIndex=int(random(branches.length));
+      float distance=random(0.15, 1.0);
+          float itemX = branches[brIndex].startX +
+        cos(branches[brIndex].angle) *
+        branches[brIndex].length * distance;
 
-      int category = int(random(6));
-      litteritem[itemindex] =     new LitterItem(itemX, itemY, category);
+      float itemY = branches[brIndex].startY +
+        sin(branches[brIndex].angle) *
+        branches[brIndex].length * distance;
+        
+      float spread = random(-5,5);
+      itemX += random(-12, 12)*spread;
+      itemY += random(-12, 12)*spread;
+
+      litteritem[itemindex] =
+        new LitterItem(itemX, itemY, category);
+
       itemindex++;
     }
   }
-  println(itemindex);
+
+  println("Total observations: " + itemindex);
+}
+     
+void mousePressed()
+{
+  if (mouseX >= 25 && mouseX <= 150 &&
+      mouseY >= 25 && mouseY <= 67)
+  {
+    keyOpen = !keyOpen;
+  }
+}  
+
+void drawKey()
+{
+  pushStyle();  
+  rectMode(CORNER);
+  noStroke();
+  fill(25, 25, 25, 220);
+  rect(25, 25, 125, 42, 8);
+
+  fill(255);
+  textAlign(LEFT, CENTER);
+  textSize(16);
+
+  if (keyOpen)
+  {
+    text("-  LITTER KEY", 42, 46);
+  } else
+  {
+    text("+  LITTER KEY", 42, 46);
+  }
+
+  
+  if (keyOpen)
+  {
+    fill(245, 244, 238, 240);
+    stroke(40,40,40,200);
+    strokeWeight(2);
+    rect(25, 75, 220, 240, 10);
+    textAlign(LEFT, CENTER);
+    textSize(15);
+    fill(#222222);
+
+    //plastic
+    fill(23, 69, 232, 190);
+    ellipse(55, 105, 17, 17);
+    fill(#222222);
+    text("Plastic", 85, 105);
+
+    // paper
+    fill(255, 210, 28, 190);
+    rectMode(CENTER);
+    rect(55, 140, 17, 17);
+    fill(#222222);
+    text("Paper", 85, 140);
+
+    // metal
+    fill(255, 117, 24, 190);
+    triangle(55, 165, 45, 183, 65, 183);
+    fill(#222222);
+    text("Metal", 85, 175);
+
+    // Other
+    fill(229, 27, 35, 190);
+    drawKeyStar(55, 210, 11, 5);
+    fill(#222222);
+    text("Other", 85, 210);
+
+    // Glass
+    fill(145, 70, 216, 190);
+    quad(55, 235, 65, 245, 55, 255, 45, 245);
+    fill(#222222);
+    text("Glass", 85, 245);
+
+    // Litter free
+    fill(60, 219, 46, 190);
+    ellipse(55, 280, 13, 20);
+    stroke(#245C29);
+    strokeWeight(1);
+    fill(#222222);
+    text("Litter free", 85, 280);
+  }
+
+  popStyle();
+}
+
+void drawKeyStar(float x, float y, float outerRadius, float innerRadius)
+{
+  beginShape();
+  for (int i = 0; i < 10; i++)
+  {
+    float angle = TWO_PI * i / 10 - HALF_PI;
+    float radius;
+    if (i % 2 == 0)
+    {
+      radius = outerRadius;
+    } else
+    {
+      radius = innerRadius;
+    }
+    float sx = x + cos(angle) * radius;
+    float sy = y + sin(angle) * radius;
+    vertex(sx, sy);
+  }
+  endShape(CLOSE);
 }
