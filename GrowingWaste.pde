@@ -10,16 +10,17 @@ void setup ()
   bend = new PVector[6];
   sbend = new PVector[12];
   branches = new Branch[30];
-  // Left main branches
+  // left main branches
   branches[0] = new Branch(665, 680, 165, -150);
   branches[1] = new Branch(675, 580, 150, -145);
   branches[2] = new Branch(685, 500, 120, -135);
+ 
+  
 
-  // Right main branches
+  // right main branches
   branches[3] = new Branch(735, 680, 165, -30);
   branches[4] = new Branch(725, 580, 150, -35);
   branches[5] = new Branch(715, 500, 120, -45);
-
 
 
   for (int i=0; i<6; i++)
@@ -60,6 +61,24 @@ void setup ()
     branches[18 + i] =
       new Branch(sbend[i].x, sbend[i].y, 55, angle3);
   }
+  branches[18] = new Branch(690, 470, 155, -125);
+  branches[19] = new Branch(700, 470, 175, -90);
+  branches[20] = new Branch(710, 470, 155, -55);
+
+  PVector topLeft = branches[18].drawBranch();
+  PVector topCentre = branches[19].drawBranch();
+  PVector topRight = branches[20].drawBranch();
+  
+  branches[21] = new Branch(topLeft.x, topLeft.y, 75, -165);
+  branches[22] = new Branch(topLeft.x, topLeft.y, 75, -105);
+  branches[23] = new Branch(topCentre.x, topCentre.y, 65, -125);
+  branches[24] = new Branch(topCentre.x, topCentre.y, 65, -55);
+  branches[25] = new Branch(topRight.x, topRight.y, 75, -75);
+  branches[26] = new Branch(topRight.x, topRight.y, 75, -15);
+
+ 
+
+
   drawLitter();
 }
 
@@ -76,11 +95,11 @@ void draw()
   vertex(745, 900);
   vertex(720, 470);
   vertex(680, 470);
-  endShape(CLOSE); 
+  endShape(CLOSE);
   fill(#6B8050);
   rect(700, 885, 500, 40);
-  
-  
+
+
 
 
 
@@ -110,28 +129,28 @@ void drawLitter()
     count[5] += row.getInt("Litter free");
   }
   int total =0;
-  for (int i=0; i<count.length;i++)
+  for (int i=0; i<count.length; i++)
   {
     total += count[i];
   }
   litteritem = new LitterItem[total];
   int itemindex=0;
   randomSeed(10);
-  for(int category=0; category<count.length; category++)
+  for (int category=0; category<count.length; category++)
   {
-    for(int j=0;j<count[category];j++)
+    for (int j=0; j<count[category]; j++)
     {
       int brIndex=int(random(branches.length));
       float distance=random(0.15, 1.0);
-          float itemX = branches[brIndex].startX +
+      float itemX = branches[brIndex].startX +
         cos(branches[brIndex].angle) *
         branches[brIndex].length * distance;
 
       float itemY = branches[brIndex].startY +
         sin(branches[brIndex].angle) *
         branches[brIndex].length * distance;
-        
-      float spread = random(-5,5);
+
+      float spread = random(-3.5, 3.5);
       itemX += random(-12, 12)*spread;
       itemY += random(-12, 12)*spread;
 
@@ -144,19 +163,19 @@ void drawLitter()
 
   println("Total observations: " + itemindex);
 }
-     
+
 void mousePressed()
 {
   if (mouseX >= 25 && mouseX <= 150 &&
-      mouseY >= 25 && mouseY <= 67)
+    mouseY >= 25 && mouseY <= 67)
   {
     keyOpen = !keyOpen;
   }
-}  
+}
 
 void drawKey()
 {
-  pushStyle();  
+  pushStyle();
   rectMode(CORNER);
   noStroke();
   fill(25, 25, 25, 220);
@@ -174,11 +193,11 @@ void drawKey()
     text("+  LITTER KEY", 42, 46);
   }
 
-  
+
   if (keyOpen)
   {
     fill(245, 244, 238, 240);
-    stroke(40,40,40,200);
+    stroke(40, 40, 40, 200);
     strokeWeight(2);
     rect(25, 75, 220, 240, 10);
     textAlign(LEFT, CENTER);
