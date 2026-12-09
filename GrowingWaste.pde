@@ -92,6 +92,10 @@ void draw()
 {
 
   background(#F1F0EB);
+  fill(25, 25, 25, 220);
+  textAlign(CENTER, CENTER);
+  textSize(42);
+  text("Growing Waste", 700, 65);
   rectMode(CENTER);
   noStroke();
   fill(#5A3A1B);
