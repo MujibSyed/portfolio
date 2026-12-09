@@ -18,7 +18,7 @@ class Branch
     float endY = startY + sin(angle) * length;
 
     stroke(#4D3210);
-    strokeWeight(15);
+    strokeWeight(map(length,65,160,4,10));
     line(startX, startY, endX, endY);
     return new PVector(endX, endY);
   }
