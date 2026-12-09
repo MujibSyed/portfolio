@@ -13,7 +13,7 @@ class LitterItem
     this.y = y;
     this.category = category;
 
-    isize = random(15, 24);
+    isize = random(16, 25);
     rotation = random(-PI, PI);
   }
 
