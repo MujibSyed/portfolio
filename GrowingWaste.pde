@@ -3,6 +3,15 @@ PVector[] bend;
 PVector[] sbend;
 LitterItem[] litteritem;
 boolean keyOpen= false;
+int selected=-1;
+boolean[] multisel  = new boolean[6];
+int[][] weekly=new int[6][9];
+String[] catnames = {
+  "Plastic", "Paper", "Metal",
+  "Other", "Glass", "Litter free"
+};
+
+
 
 void setup ()
 {
@@ -10,14 +19,11 @@ void setup ()
   bend = new PVector[6];
   sbend = new PVector[12];
   branches = new Branch[30];
-  // left main branches
+
   branches[0] = new Branch(665, 680, 165, -150);
   branches[1] = new Branch(675, 580, 150, -145);
   branches[2] = new Branch(685, 500, 120, -135);
- 
-  
 
-  // right main branches
   branches[3] = new Branch(735, 680, 165, -30);
   branches[4] = new Branch(725, 580, 150, -35);
   branches[5] = new Branch(715, 500, 120, -45);
@@ -68,7 +74,7 @@ void setup ()
   PVector topLeft = branches[18].drawBranch();
   PVector topCentre = branches[19].drawBranch();
   PVector topRight = branches[20].drawBranch();
-  
+
   branches[21] = new Branch(topLeft.x, topLeft.y, 75, -165);
   branches[22] = new Branch(topLeft.x, topLeft.y, 75, -105);
   branches[23] = new Branch(topCentre.x, topCentre.y, 65, -125);
@@ -76,7 +82,6 @@ void setup ()
   branches[25] = new Branch(topRight.x, topRight.y, 75, -75);
   branches[26] = new Branch(topRight.x, topRight.y, 75, -15);
 
- 
 
 
   drawLitter();
@@ -100,9 +105,6 @@ void draw()
   rect(700, 885, 500, 40);
 
 
-
-
-
   for (int i=0; i<branches.length; i++)
   {
     branches[i].drawBranch();
@@ -113,20 +115,30 @@ void draw()
     litteritem[i].display();
   }
   drawKey();
+  lineGraph();
 }
+
+
 
 void drawLitter()
 {
   Table data = loadTable("Growing waste - Sheet1.csv", "header");
   int[] count= new int[6];
-  for (TableRow row : data.rows())
+  for (int w = 0; w < data.getRowCount() && w < 9; w++)
   {
-    count[0] += row.getInt("Plastic");
-    count[1] += row.getInt("Paper");
-    count[2] += row.getInt("Metal");
-    count[3] += row.getInt("Other");
-    count[4] += row.getInt("Glass");
-    count[5] += row.getInt("Litter free");
+    TableRow row = data.getRow(w);
+
+    weekly[0][w] = row.getInt("Plastic");
+    weekly[1][w] = row.getInt("Paper");
+    weekly[2][w] = row.getInt("Metal");
+    weekly[3][w] = row.getInt("Other");
+    weekly[4][w] = row.getInt("Glass");
+    weekly[5][w] = row.getInt("Litter free");
+
+    for (int c = 0; c < 6; c++)
+    {
+      count[c] += weekly[c][w];
+    }
   }
   int total =0;
   for (int i=0; i<count.length; i++)
@@ -161,8 +173,10 @@ void drawLitter()
     }
   }
 
-  println("Total observations: " + itemindex);
+  println(itemindex);
 }
+
+
 
 void mousePressed()
 {
@@ -171,7 +185,19 @@ void mousePressed()
   {
     keyOpen = !keyOpen;
   }
+  for (int i = litteritem.length - 1; i >= 0; i--)
+  {
+    if (dist(mouseX, mouseY,
+      litteritem[i].x, litteritem[i].y) < litteritem[i].isize)
+    {
+      int category = litteritem[i].category;
+      multisel[category] = !multisel[category];
+      return;
+    }
+  }
 }
+
+
 
 void drawKey()
 {
@@ -247,6 +273,8 @@ void drawKey()
   popStyle();
 }
 
+
+
 void drawKeyStar(float x, float y, float outerRadius, float innerRadius)
 {
   beginShape();
@@ -266,4 +294,136 @@ void drawKeyStar(float x, float y, float outerRadius, float innerRadius)
     vertex(sx, sy);
   }
   endShape(CLOSE);
+}
+
+
+
+void lineGraph()
+{
+  boolean anythingSelected = false;
+
+  for (int c = 0; c < 6; c++)
+  {
+    if (multisel[c])
+    {
+      anythingSelected = true;
+    }
+  }
+
+  if (!anythingSelected)
+  {
+    return;
+  }
+
+  pushStyle();
+
+  rectMode(CORNER);
+  noStroke();
+  fill(25, 25, 25, 235);
+  rect(1010, 490, 365, 350, 12);
+
+  fill(255);
+  textAlign(LEFT, CENTER);
+  textSize(21);
+  text("Category comparison", 1035, 525);
+
+  textSize(13);
+  fill(200);
+  text("Weekly observations", 1035, 555);
+
+  float graphLeft = 1060;
+  float graphRight = 1340;
+  float graphTop = 590;
+  float graphBottom = 735;
+  int highest = 20;
+  stroke(120);
+  strokeWeight(1);
+  line(graphLeft, graphTop, graphLeft, graphBottom);
+  line(graphLeft, graphBottom, graphRight, graphBottom);
+
+  for (int i = 0; i <= 4; i++)
+  {
+    float y = map(i, 0, 4, graphBottom, graphTop);
+    int value = i * 5;
+
+    stroke(100, 100, 100, 130);
+    line(graphLeft, y, graphRight, y);
+
+    noStroke();
+    fill(210);
+    textAlign(RIGHT, CENTER);
+    text(value, graphLeft - 10, y);
+  }
+
+  for (int c = 0; c < 6; c++)
+  {
+    if (multisel[c])
+    {
+      strokeWeight(3);
+      stroke(Col(c));
+      noFill();
+      beginShape();
+
+      for (int w = 0; w < 9; w++)
+      {
+        float x = map(w, 0, 8, graphLeft, graphRight);
+        float y = map(weekly[c][w],
+          0, highest, graphBottom, graphTop);
+        vertex(x, y);
+      }
+      endShape();
+      for (int w = 0; w < 9; w++)
+      {
+        float x = map(w, 0, 8, graphLeft, graphRight);
+        float y = map(weekly[c][w],
+          0, highest, graphBottom, graphTop);
+
+        fill(Col(c));
+        stroke(255);
+        strokeWeight(1);
+        ellipse(x, y, 7, 7);
+      }
+    }
+  }
+
+  fill(220);
+  noStroke();
+  textAlign(CENTER, TOP);
+  textSize(10);
+
+  for (int w = 0; w < 9; w++)
+  {
+    float x = map(w, 0, 8, graphLeft, graphRight);
+    text("W" + (w + 1), x, graphBottom + 5);
+  }
+
+
+  textAlign(LEFT, CENTER);
+  textSize(11);
+
+  for (int c = 0; c < 6; c++)
+  {
+    if (multisel[c])
+    {
+      int column = c % 2;
+      int row = c / 2;
+      float lx = 1040 + column * 165;
+      float ly = 775 + row * 18;
+      fill(Col(c));
+      noStroke();
+      ellipse(lx, ly, 9, 9);
+      fill(230);
+      text(catnames[c], lx + 12, ly);
+    }
+  }
+  popStyle();
+}
+color Col(int c)
+{
+  if (c == 0) return color(23, 69, 232);
+  if (c == 1) return color(255, 210, 28);
+  if (c == 2) return color(255, 117, 24);
+  if (c == 3) return color(229, 27, 35);
+  if (c == 4) return color(145, 70, 216);
+  return color(60, 219, 46);
 }
